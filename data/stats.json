@@ -259,9 +259,9 @@
     ]
   },
   "fi": {
-    "cams": 802,
+    "cams": 803,
     "m3u8": 0,
-    "image": 802,
+    "image": 803,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -269,9 +269,9 @@
     ]
   },
   "ltc": {
-    "cams": 2080,
+    "cams": 2148,
     "m3u8": 0,
-    "image": 2080,
+    "image": 2148,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -289,6 +289,7 @@
       "US/IL",
       "US/IN",
       "US/KS",
+      "US/MA",
       "US/MN",
       "US/MO",
       "US/MS",
