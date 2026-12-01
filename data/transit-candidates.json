@@ -3,7 +3,7 @@
   "source": "https://storage.googleapis.com/storage/v1/b/mdb-csv/o/sources.csv?alt=media",
   "sourceLicense": "Mobility Database catalogs (CC BY 4.0 for the catalog metadata)",
   "selected": 27,
-  "from": 3667,
+  "from": 3724,
   "columns": [
     "mdb_source_id",
     "data_type",
@@ -55,16 +55,16 @@
   },
   "unresolved": [],
   "counts": {
-    "rows": 3667,
-    "gtfsrt": 1087,
-    "vehiclePositions": 406,
-    "keyless": 252,
-    "https": 200,
-    "novel": 178,
+    "rows": 3724,
+    "gtfsrt": 1100,
+    "vehiclePositions": 409,
+    "keyless": 254,
+    "https": 202,
+    "novel": 180,
     "unstable": 0,
-    "onePerHost": 98,
+    "onePerHost": 100,
     "byCountry": {
-      "XX": 96,
+      "XX": 98,
       "UNKNOWN": 2
     }
   },
