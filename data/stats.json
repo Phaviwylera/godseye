@@ -1,27 +1,27 @@
 {
   "otc": {
-    "cams": 5804,
-    "m3u8": 2790,
-    "image": 3014,
+    "cams": 8963,
+    "m3u8": 3478,
+    "image": 5485,
     "embed": 0,
     "dynamic": 0,
     "regions": [
-      "US/AK",
       "US/AL",
       "US/AZ",
       "US/CA",
-      "US/CO",
       "US/DE",
-      "US/GA",
+      "US/HI",
       "US/IN",
       "US/KY",
-      "US/OH"
+      "US/OH",
+      "US/TN",
+      "US/WA"
     ]
   },
   "otc-v1": {
-    "cams": 8538,
-    "m3u8": 5212,
-    "image": 3326,
+    "cams": 8116,
+    "m3u8": 5017,
+    "image": 3099,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -66,8 +66,8 @@
     ]
   },
   "les": {
-    "cams": 3315,
-    "m3u8": 3254,
+    "cams": 2849,
+    "m3u8": 2788,
     "image": 0,
     "embed": 61,
     "dynamic": 0,
@@ -81,8 +81,8 @@
     ]
   },
   "argus": {
-    "cams": 4460,
-    "m3u8": 2314,
+    "cams": 4457,
+    "m3u8": 2311,
     "image": 2146,
     "embed": 0,
     "dynamic": 0,
@@ -259,9 +259,9 @@
     ]
   },
   "fi": {
-    "cams": 801,
+    "cams": 800,
     "m3u8": 0,
-    "image": 801,
+    "image": 800,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -269,17 +269,15 @@
     ]
   },
   "ltc": {
-    "cams": 2185,
+    "cams": 1789,
     "m3u8": 0,
-    "image": 2185,
+    "image": 1789,
     "embed": 0,
     "dynamic": 0,
     "regions": [
       "US/AK",
       "US/AL",
       "US/AR",
-      "US/AZ",
-      "US/CA",
       "US/CO",
       "US/FL",
       "US/GA",
@@ -287,7 +285,6 @@
       "US/IA",
       "US/ID",
       "US/IL",
-      "US/IN",
       "US/KS",
       "US/MA",
       "US/MN",
@@ -296,7 +293,6 @@
       "US/MT",
       "US/NE",
       "US/NJ",
-      "US/NM",
       "US/NV",
       "US/NY",
       "US/OR",
@@ -306,7 +302,6 @@
       "US/TX",
       "US/UT",
       "US/VT",
-      "US/WA",
       "US/WI",
       "US/WY"
     ]
