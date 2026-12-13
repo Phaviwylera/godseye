@@ -1,27 +1,25 @@
 {
   "otc": {
-    "cams": 8965,
-    "m3u8": 3482,
-    "image": 5483,
+    "cams": 7658,
+    "m3u8": 2820,
+    "image": 4838,
     "embed": 0,
     "dynamic": 0,
     "regions": [
       "US/AL",
-      "US/AZ",
       "US/CA",
       "US/DE",
       "US/HI",
       "US/IN",
       "US/KY",
       "US/OH",
-      "US/TN",
       "US/WA"
     ]
   },
   "otc-v1": {
-    "cams": 8115,
-    "m3u8": 5016,
-    "image": 3099,
+    "cams": 8814,
+    "m3u8": 5546,
+    "image": 3268,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -269,15 +267,16 @@
     ]
   },
   "ltc": {
-    "cams": 1506,
+    "cams": 1597,
     "m3u8": 0,
-    "image": 1506,
+    "image": 1597,
     "embed": 0,
     "dynamic": 0,
     "regions": [
       "US/AK",
       "US/AL",
       "US/AR",
+      "US/AZ",
       "US/CO",
       "US/FL",
       "US/GA",
