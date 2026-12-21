@@ -1,8 +1,8 @@
 {
   "otc": {
-    "cams": 8345,
+    "cams": 8348,
     "m3u8": 3487,
-    "image": 4858,
+    "image": 4861,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -268,9 +268,9 @@
     ]
   },
   "ltc": {
-    "cams": 1758,
+    "cams": 1599,
     "m3u8": 0,
-    "image": 1758,
+    "image": 1599,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -286,7 +286,6 @@
       "US/ID",
       "US/IL",
       "US/KS",
-      "US/MA",
       "US/MN",
       "US/MO",
       "US/MS",
