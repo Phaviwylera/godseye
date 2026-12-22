@@ -1014,6 +1014,30 @@ class TestBuildInfra(unittest.TestCase):
       <relation id="6"></relation>
     </osm>"""
 
+    def test_overpass_runtime_remark_is_detected(self):
+        xml = '<?xml version="1.0"?><osm><remark> runtime error: Query run out of memory using about 2048 MB of RAM. </remark></osm>'
+        self.assertIn("out of memory", self.infra.overpass_runtime_error(xml))
+        self.assertEqual(self.infra.overpass_runtime_error(self.OVERPASS_XML), "")
+
+    def test_too_big_bbox_is_split_in_four(self):
+        calls = []
+        real = self.infra.overpass_selectors
+        def fake(query, w, s, e, n):
+            calls.append((w, s, e, n))
+            if (w, s, e, n) == (0, 0, 180, 90):
+                raise self.infra.OverpassTooBig("runtime error: out of memory")
+            return [(str(len(calls)), "node", w, s, {})]
+        self.infra.overpass_selectors = fake
+        sleep = self.infra.time.sleep
+        self.infra.time.sleep = lambda _s: None
+        try:
+            rows = self.infra.overpass_bbox("nwr", 0, 0, 180, 90)
+        finally:
+            self.infra.overpass_selectors = real
+            self.infra.time.sleep = sleep
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(calls), 5)
+
     def test_overpass_expr_terminates_and_bounds_every_selector(self):
         expr = self.infra.overpass_expr('nwr["natural"="volcano"]["name"]', -180, -90, 0, 0)
         self.assertEqual(expr, '[out:xml][timeout:90];(nwr["natural"="volcano"]["name"](-90,-180,0,0););out center tags;')

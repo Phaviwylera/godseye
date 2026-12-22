@@ -241,7 +241,15 @@ def overpass_selectors(query, w, s, e, n, retries=3):
         for endpoint in OVERPASS_ENDPOINTS:
             tries += 1
             try:
-                return parse_overpass(_http(endpoint, data=body))
+                text = _http(endpoint, data=body)
+                remark = overpass_runtime_error(text)
+                if remark:
+                    # Overpass answers 200 with an empty result and a remark when
+                    # a query runs out of time or memory: that is a failure.
+                    raise OverpassTooBig(f"{endpoint}: {remark}")
+                return parse_overpass(text)
+            except OverpassTooBig:
+                raise
             except urllib.error.HTTPError as e:
                 detail = _error_detail(e)
                 last = f"{endpoint}: {e}{': ' + detail if detail else ''}"
@@ -252,6 +260,35 @@ def overpass_selectors(query, w, s, e, n, retries=3):
                 last = f"{endpoint}: {e}"
         time.sleep(15 * (attempt + 1))
     raise RuntimeError(f"overpass query failed after {tries} tries: {last}")
+
+
+class OverpassTooBig(RuntimeError):
+    """Overpass stopped the query for time or memory; a smaller bbox helps."""
+
+
+def overpass_runtime_error(xml_text):
+    """The text of an Overpass <remark> that reports a runtime error, else ''."""
+    m = re.search(r"<remark>\s*(runtime (?:error|remark)[^<]*)</remark>", xml_text or "", re.I)
+    return m.group(1).strip() if m else ""
+
+
+def overpass_bbox(query, w, s, e, n, depth=0, max_depth=3):
+    """Run a query over a bbox, splitting it in four whenever Overpass stops it
+    for time or memory (dense layers like power=plant overflow a quadrant)."""
+    try:
+        rows = overpass_selectors(query, w, s, e, n)
+        print(f"    bbox ({w},{s},{e},{n}): {len(rows)} elements", flush=True)
+        return rows
+    except OverpassTooBig as err:
+        if depth >= max_depth:
+            raise RuntimeError(f"overpass query still too big after {depth} splits: {err}") from err
+        print(f"    bbox ({w},{s},{e},{n}) too big, splitting: {err}", flush=True)
+        mx, my = (w + e) / 2, (s + n) / 2
+        rows = []
+        for sub in ((w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)):
+            rows.extend(overpass_bbox(query, *sub, depth=depth + 1, max_depth=max_depth))
+            time.sleep(4)
+        return rows
 
 
 def overpass_expr(query, w, s, e, n):
@@ -280,7 +317,7 @@ def _error_detail(err):
 def overpass_global(query):
     rows = []
     for i, q in enumerate(QUADRANTS):
-        rows.extend(overpass_selectors(query, *q))
+        rows.extend(overpass_bbox(query, *q))
         if i < len(QUADRANTS) - 1:
             time.sleep(4)  # public endpoint: be polite, stay under pressure
     # de-duplicate (features can cross quadrant borders)
@@ -372,7 +409,7 @@ def main(argv=None):
     for name in wanted:
         if name not in builders:
             raise SystemExit(f"unknown dataset {name!r}")
-        print(f"building {name}…")
+        print(f"building {name}…", flush=True)
         builders[name](out_dir)
     print("infra datasets done")
 
