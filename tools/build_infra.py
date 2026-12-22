@@ -34,11 +34,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / "_cache"
 
-# The main FOSSGIS instance is often overloaded (502/504); the private.coffee
-# instance is a global mirror with no rate limit, listed on the OSM wiki.
 OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
 ]
 USER_AGENT = "godseye-data-build/1.0 (weekly open data refresh; +https://github.com/Phaviwylera/godseye)"
 QUADRANTS = [(-180, -90, 0, 0), (0, -90, 180, 0), (-180, 0, 0, 90), (0, 0, 180, 90)]
@@ -260,9 +257,13 @@ def overpass_selectors(query, w, s, e, n, retries=3):
             except urllib.error.HTTPError as e:
                 detail = _error_detail(e)
                 last = f"{endpoint}: {e}{': ' + detail if detail else ''}"
+                print(f"      {last}", flush=True)
                 if e.code == 400:
                     # a rejected query fails the same way everywhere, every time
                     raise RuntimeError(f"overpass rejected the query: {last}") from e
+                if e.code == 504:
+                    # the server gave up on the query: a smaller bbox is lighter
+                    raise OverpassTooBig(last) from e
             except (urllib.error.URLError, TimeoutError, ValueError, ET.ParseError) as e:
                 last = f"{endpoint}: {e}"
                 print(f"      {last}", flush=True)
