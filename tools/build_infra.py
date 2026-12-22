@@ -247,7 +247,14 @@ def overpass_selectors(query, w, s, e, n, retries=3):
                     # Overpass answers 200 with an empty result and a remark when
                     # a query runs out of time or memory: that is a failure.
                     raise OverpassTooBig(f"{endpoint}: {remark}")
-                return parse_overpass(text)
+                rows = parse_overpass(text)
+                if not rows:
+                    # every quadrant holds features of every layer we build: an
+                    # empty answer is a refusal or a stale mirror, not a result
+                    snippet = re.sub(r"\s+", " ", text[:300])
+                    raise ValueError(f"empty result ({len(text)} bytes): {snippet}")
+                print(f"      via {endpoint}", flush=True)
+                return rows
             except OverpassTooBig:
                 raise
             except urllib.error.HTTPError as e:
@@ -256,8 +263,9 @@ def overpass_selectors(query, w, s, e, n, retries=3):
                 if e.code == 400:
                     # a rejected query fails the same way everywhere, every time
                     raise RuntimeError(f"overpass rejected the query: {last}") from e
-            except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            except (urllib.error.URLError, TimeoutError, ValueError, ET.ParseError) as e:
                 last = f"{endpoint}: {e}"
+                print(f"      {last}", flush=True)
         time.sleep(15 * (attempt + 1))
     raise RuntimeError(f"overpass query failed after {tries} tries: {last}")
 
