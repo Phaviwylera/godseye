@@ -251,8 +251,8 @@ def overpass_selectors(query, w, s, e, n, retries=3):
                 if not rows:
                     # every quadrant holds features of every layer we build: an
                     # empty answer is a refusal or a stale mirror, not a result
-                    snippet = re.sub(r"\s+", " ", text[:300])
-                    raise ValueError(f"empty result ({len(text)} bytes): {snippet}")
+                    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+                    raise ValueError(f"empty result ({len(text)} bytes): {plain[:400]}")
                 print(f"      via {endpoint}", flush=True)
                 return rows
             except OverpassTooBig:
