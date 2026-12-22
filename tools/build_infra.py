@@ -238,7 +238,7 @@ def overpass_selectors(query, w, s, e, n, retries=3):
         for endpoint in OVERPASS_ENDPOINTS:
             tries += 1
             try:
-                text = _http(endpoint, data=body)
+                text = _http(endpoint, data=body, timeout=180)
                 remark = overpass_runtime_error(text)
                 if remark:
                     # Overpass answers 200 with an empty result and a remark when
@@ -267,6 +267,9 @@ def overpass_selectors(query, w, s, e, n, retries=3):
             except (urllib.error.URLError, TimeoutError, ValueError, ET.ParseError) as e:
                 last = f"{endpoint}: {e}"
                 print(f"      {last}", flush=True)
+                if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+                    # the query outran our read timeout: a smaller bbox is lighter
+                    raise OverpassTooBig(last) from e
         time.sleep(15 * (attempt + 1))
     raise RuntimeError(f"overpass query failed after {tries} tries: {last}")
 
