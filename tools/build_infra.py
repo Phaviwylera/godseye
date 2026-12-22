@@ -22,6 +22,7 @@ import argparse
 import gzip
 import io
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -34,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / "_cache"
 
 OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
-USER_AGENT = "godseye-data-build (open data mirror; contact: repo maintainer)"
+USER_AGENT = "godseye-data-build/1.0 (weekly open data refresh; +https://github.com/Phaviwylera/godseye)"
 QUADRANTS = [(-180, -90, 0, 0), (0, -90, 180, 0), (-180, 0, 0, 90), (0, 0, 180, 90)]
 
 # Sanity floors: a partial download must fail loudly, never ship small.
@@ -228,17 +229,44 @@ def overpass_selectors(query, w, s, e, n, retries=3):
     """Run one Overpass selector over one quadrant bbox (XML out), with polite
     retries. Returns the same (id, kind, lon, lat, tags) rows parse_overpass
     produces for any Overpass XML document."""
-    bbox = f"({s},{w},{n},{e})"
-    expr = "[out:xml][timeout:90];(" + query + bbox + ");out center tags;"
-    body = urllib.parse.urlencode({"data": expr}).encode()
+    body = urllib.parse.urlencode({"data": overpass_expr(query, w, s, e, n)}).encode()
     last = None
     for attempt in range(retries):
         try:
             return parse_overpass(_http(OVERPASS_ENDPOINT, data=body))
+        except urllib.error.HTTPError as e:
+            detail = _error_detail(e)
+            last = f"{e}{': ' + detail if detail else ''}"
+            if e.code == 400:
+                break  # a rejected query fails the same way on every retry
+            time.sleep(5 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
             last = e
             time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"overpass query failed after {retries} tries: {last}")
+    raise RuntimeError(f"overpass query failed after {attempt + 1} tries: {last}")
+
+
+def overpass_expr(query, w, s, e, n):
+    """Overpass QL for one quadrant: every selector in `query` (separated by
+    ';') gets the bbox and its own terminating ';' inside the union. Overpass
+    rejects a union member without the ';' with HTTP 400, and a selector
+    without the bbox would pull the whole planet for every quadrant."""
+    bbox = f"({s},{w},{n},{e})"
+    parts = [p.strip() for p in query.split(";") if p.strip()]
+    return "[out:xml][timeout:90];(" + "".join(p + bbox + ";" for p in parts) + ");out center tags;"
+
+
+def _error_detail(err):
+    """The first useful line of an Overpass error page, for the CI log."""
+    try:
+        text = err.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001 — the detail is best effort
+        return ""
+    for line in text.splitlines():
+        line = re.sub(r"<[^>]+>", "", line).strip()
+        if line.startswith(("Error", "runtime error", "parse error")) or "error" in line.lower():
+            return line[:300]
+    return ""
 
 
 def overpass_global(query):

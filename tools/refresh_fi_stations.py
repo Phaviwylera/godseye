@@ -5,6 +5,7 @@ The app only needs a station short code, a human name and WGS84 coordinates to
 place the train reports. Keeping that distilled table under data/ removes the
 per-session metadata relay request while retaining the source attribution.
 """
+import gzip
 import json
 import os
 import sys
@@ -17,6 +18,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "https://rata.digitraffic.fi/api/v1/metadata/stations"
 OUT = os.path.join(ROOT, "data", "fi-stations.json")
 UA = "GodsEyeCCTV/1.0 (static station refresh; github.com/Phaviwylera/godseye)"
+# Digitraffic answers 406 Not Acceptable unless the client accepts gzip, and
+# asks every client to identify itself with Digitraffic-User.
+HEADERS = {
+    "User-Agent": UA,
+    "Accept": "application/json",
+    "Accept-Encoding": "gzip",
+    "Digitraffic-User": "godseye/station-refresh",
+}
 
 
 def compact(rows):
@@ -39,13 +48,20 @@ def compact(rows):
     return out
 
 
+def decode_body(raw, encoding=None):
+    """JSON from a Digitraffic body, gunzipped when the server compressed it."""
+    if (encoding or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return json.loads(raw.decode("utf-8"))
+
+
 def download_rows():
-    request = urllib.request.Request(URL, headers={"User-Agent": UA, "Accept": "application/json"})
+    request = urllib.request.Request(URL, headers=HEADERS)
     failure = None
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
-                return json.load(response)
+                return decode_body(response.read(), response.headers.get("Content-Encoding"))
         except (OSError, urllib.error.HTTPError, json.JSONDecodeError) as error:
             failure = error
             if attempt < 2:

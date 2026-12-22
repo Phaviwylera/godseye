@@ -851,7 +851,7 @@ class TestBuildCountries(unittest.TestCase):
         for i in range(n):
             feats.append({
                 "type": "Feature",
-                "properties": {"name": f"Country {i}", "id": f"X{i % 10}"},
+                "properties": {"name": f"Country {i}", "id": f"X{chr(65 + i % 10)}"},
                 "geometry": {"type": "Polygon",
                              "coordinates": [[[i, i], [i + 1, i], [i + 1, i + 1], [i, i]]]},
             })
@@ -864,7 +864,7 @@ class TestBuildCountries(unittest.TestCase):
     def test_validate_drops_broken_features_and_keeps_iso(self):
         feats = self.coun.validate(self._fixture())
         self.assertEqual(len(feats), 210)
-        self.assertEqual(feats[0]["iso2"], "X0")  # id upper-cased, kept
+        self.assertEqual(feats[0]["iso2"], "XA")  # alpha-2 id kept
         self.assertTrue(all(f["name"] for f in feats))
         self.assertTrue(all(f["geometry"]["type"] == "Polygon" for f in feats))
 
@@ -875,7 +875,10 @@ class TestBuildCountries(unittest.TestCase):
             out_path = os.path.join(td, "countries.json")
             json.dump(self._fixture(), open(src_path, "w", encoding="utf-8"))
             old_argv = sys.argv
-            sys.argv = ["build_countries", "--url", "file://" + src_path, "--out", out_path]
+            iso_path = os.path.join(td, "iso.json")
+            json.dump([{"cca3": "AFG", "cca2": "AF"}], open(iso_path, "w", encoding="utf-8"))
+            sys.argv = ["build_countries", "--url", "file://" + src_path, "--out", out_path,
+                        "--iso-url", "file://" + iso_path]
             try:
                 rc = self.coun.main()
             finally:
@@ -884,6 +887,21 @@ class TestBuildCountries(unittest.TestCase):
             doc = json.load(open(out_path, encoding="utf-8"))
             self.assertEqual(doc["count"], 210)
             self.assertTrue(all(c["name"].startswith("Country") for c in doc["countries"]))
+
+    def test_feature_level_alpha3_id_becomes_alpha2(self):
+        doc = {"type": "FeatureCollection", "features": [
+            {"type": "Feature", "id": "AFG", "properties": {"name": "Afghanistan"},
+             "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}},
+            {"type": "Feature", "id": "-99", "properties": {"name": "Somaliland"},
+             "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}},
+        ]}
+        table = self.coun.iso3_to_iso2([{"cca3": "AFG", "cca2": "AF"}])
+        feats = self.coun.validate(doc, table)
+        self.assertEqual(feats[0]["iso2"], "AF")
+        self.assertIsNone(feats[1]["iso2"])
+
+    def test_floor_accepts_the_180_country_source(self):
+        self.assertLessEqual(self.coun.FLOOR, 180)
 
     def test_main_refuses_below_floor(self):
         import tempfile
@@ -996,6 +1014,12 @@ class TestBuildInfra(unittest.TestCase):
       <relation id="6"></relation>
     </osm>"""
 
+    def test_overpass_expr_terminates_and_bounds_every_selector(self):
+        expr = self.infra.overpass_expr('nwr["natural"="volcano"]["name"]', -180, -90, 0, 0)
+        self.assertEqual(expr, '[out:xml][timeout:90];(nwr["natural"="volcano"]["name"](-90,-180,0,0););out center tags;')
+        two = self.infra.overpass_expr('nwr["place"="harbour"]["name"];nwr["harbour"="yes"]["name"]', 0, 0, 180, 90)
+        self.assertEqual(two.count("(0,0,90,180);"), 2)
+
     def test_parse_overpass_extracts_positions_and_tags(self):
         rows = self.infra.parse_overpass(self.OVERPASS_XML)
         by_id = {r[0]: r for r in rows}
@@ -1065,6 +1089,25 @@ class TestBuildInfra(unittest.TestCase):
             doc = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(doc["count"], self.infra.FLOORS["volcanoes"])
 
+
+
+class TestRefreshFiStations(unittest.TestCase):
+    """Digitraffic station table refresh (gzip is mandatory upstream)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.fi = load_module("refresh_fi_stations", os.path.join(ROOT, "tools", "refresh_fi_stations.py"))
+
+    def test_requests_gzip_and_identifies_itself(self):
+        self.assertEqual(self.fi.HEADERS["Accept-Encoding"], "gzip")
+        self.assertTrue(self.fi.HEADERS["Digitraffic-User"])
+
+    def test_decode_body_handles_gzip_and_plain(self):
+        import gzip as _gz
+        rows = [{"stationShortCode": "HKI", "stationName": "Helsinki", "longitude": 24.94, "latitude": 60.17}]
+        raw = json.dumps(rows).encode()
+        self.assertEqual(self.fi.decode_body(_gz.compress(raw), "gzip"), rows)
+        self.assertEqual(self.fi.decode_body(raw, None), rows)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
