@@ -34,7 +34,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / "_cache"
 
-OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
+# The main FOSSGIS instance is often overloaded (502/504); the private.coffee
+# instance is a global mirror with no rate limit, listed on the OSM wiki.
+OVERPASS_ENDPOINTS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+]
 USER_AGENT = "godseye-data-build/1.0 (weekly open data refresh; +https://github.com/Phaviwylera/godseye)"
 QUADRANTS = [(-180, -90, 0, 0), (0, -90, 180, 0), (-180, 0, 0, 90), (0, 0, 180, 90)]
 
@@ -231,19 +236,22 @@ def overpass_selectors(query, w, s, e, n, retries=3):
     produces for any Overpass XML document."""
     body = urllib.parse.urlencode({"data": overpass_expr(query, w, s, e, n)}).encode()
     last = None
+    tries = 0
     for attempt in range(retries):
-        try:
-            return parse_overpass(_http(OVERPASS_ENDPOINT, data=body))
-        except urllib.error.HTTPError as e:
-            detail = _error_detail(e)
-            last = f"{e}{': ' + detail if detail else ''}"
-            if e.code == 400:
-                break  # a rejected query fails the same way on every retry
-            time.sleep(5 * (attempt + 1))
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
-            last = e
-            time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"overpass query failed after {attempt + 1} tries: {last}")
+        for endpoint in OVERPASS_ENDPOINTS:
+            tries += 1
+            try:
+                return parse_overpass(_http(endpoint, data=body))
+            except urllib.error.HTTPError as e:
+                detail = _error_detail(e)
+                last = f"{endpoint}: {e}{': ' + detail if detail else ''}"
+                if e.code == 400:
+                    # a rejected query fails the same way everywhere, every time
+                    raise RuntimeError(f"overpass rejected the query: {last}") from e
+            except (urllib.error.URLError, TimeoutError, ValueError) as e:
+                last = f"{endpoint}: {e}"
+        time.sleep(15 * (attempt + 1))
+    raise RuntimeError(f"overpass query failed after {tries} tries: {last}")
 
 
 def overpass_expr(query, w, s, e, n):
