@@ -3,7 +3,7 @@
   "source": "https://storage.googleapis.com/storage/v1/b/mdb-csv/o/sources.csv?alt=media",
   "sourceLicense": "Mobility Database catalogs (CC BY 4.0 for the catalog metadata)",
   "selected": 27,
-  "from": 3735,
+  "from": 3794,
   "columns": [
     "mdb_source_id",
     "data_type",
@@ -55,16 +55,16 @@
   },
   "unresolved": [],
   "counts": {
-    "rows": 3735,
-    "gtfsrt": 1106,
-    "vehiclePositions": 411,
-    "keyless": 256,
-    "https": 204,
-    "novel": 182,
+    "rows": 3794,
+    "gtfsrt": 1145,
+    "vehiclePositions": 430,
+    "keyless": 275,
+    "https": 239,
+    "novel": 215,
     "unstable": 0,
-    "onePerHost": 102,
+    "onePerHost": 116,
     "byCountry": {
-      "XX": 100,
+      "XX": 114,
       "UNKNOWN": 2
     }
   },
@@ -128,6 +128,20 @@
     {
       "source": "Mobility Database catalogs CSV",
       "official": true,
+      "mdbId": "1382",
+      "country": "XX",
+      "city": "Barrie Transit",
+      "subdivision": "",
+      "municipality": "",
+      "operator": "Barrie Transit",
+      "network": "Barrie Transit vehicle positions",
+      "base": "https://www.myridebarrie.ca/gtfs/GTFS_VehiclePositions.pb",
+      "license": "",
+      "catalogUrl": ""
+    },
+    {
+      "source": "Mobility Database catalogs CSV",
+      "official": true,
       "mdbId": "2698",
       "country": "XX",
       "city": "Bilbobus",
@@ -151,6 +165,20 @@
       "network": "Butte Regional Transit (B-Line) vehicle positions",
       "base": "https://planmyride.blinetransit.com/gtfsrealtime/GTFS_VehiclePositions.pb",
       "license": "",
+      "catalogUrl": ""
+    },
+    {
+      "source": "Mobility Database catalogs CSV",
+      "official": true,
+      "mdbId": "1921",
+      "country": "XX",
+      "city": "C-TRAN",
+      "subdivision": "",
+      "municipality": "",
+      "operator": "C-TRAN",
+      "network": "C-TRAN vehicle positions",
+      "base": "https://gtfs-rt.c-tran.org/gtfsrealtime/VehiclePostions",
+      "license": "https://c-tran.com/about-c-tran/business/c-tran-gtfs-data",
       "catalogUrl": ""
     },
     {
@@ -263,6 +291,20 @@
       "network": "Orosh\u00e1za Bus",
       "base": "https://gtfs.gpspositions.net/storage/realtime/OROSH_V_ONK/vehicle_positions.pb",
       "license": "",
+      "catalogUrl": ""
+    },
+    {
+      "source": "Mobility Database catalogs CSV",
+      "official": true,
+      "mdbId": "1521",
+      "country": "XX",
+      "city": "Grand River Transit",
+      "subdivision": "",
+      "municipality": "",
+      "operator": "Grand River Transit",
+      "network": "Grand River Transit vehicle positions",
+      "base": "https://webapps.regionofwaterloo.ca/api/grt-routes/api/vehiclepositions",
+      "license": "https://www.regionofwaterloo.ca/en/regional-government/open-data.aspx",
       "catalogUrl": ""
     },
     {
@@ -403,48 +445,6 @@
       "network": "Prazska integrovana doprava (PID) vehicle positions",
       "base": "https://api.golemio.cz/v2/vehiclepositions/gtfsrt/vehicle_positions.pb",
       "license": "https://pid.cz/o-systemu/opendata/",
-      "catalogUrl": ""
-    },
-    {
-      "source": "Mobility Database catalogs CSV",
-      "official": true,
-      "mdbId": "2405",
-      "country": "XX",
-      "city": "RLV Mobilit\u00e9s",
-      "subdivision": "",
-      "municipality": "",
-      "operator": "RLV Mobilit\u00e9s",
-      "network": "RLV Mobilit\u00e9s vehicle positions",
-      "base": "https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-vehicle-position",
-      "license": "",
-      "catalogUrl": ""
-    },
-    {
-      "source": "Mobility Database catalogs CSV",
-      "official": true,
-      "mdbId": "3458",
-      "country": "XX",
-      "city": "Rogue Valley Transportation District",
-      "subdivision": "",
-      "municipality": "",
-      "operator": "Rogue Valley Transportation District",
-      "network": "Rogue Valley Transportation District vehicle positions",
-      "base": "https://gtfsrt.rvtd.cadavl.com/ProfilGtfsRt2_0RSProducer-RVTD/VehiclePosition.pb",
-      "license": "",
-      "catalogUrl": ""
-    },
-    {
-      "source": "Mobility Database catalogs CSV",
-      "official": true,
-      "mdbId": "3662",
-      "country": "XX",
-      "city": "STC Societ\u00e0 Trasporti Cerignola",
-      "subdivision": "",
-      "municipality": "",
-      "operator": "STC Societ\u00e0 Trasporti Cerignola",
-      "network": "STC Societ\u00e0 Trasporti Cerignola vehicle positions",
-      "base": "https://zibus.superdriver.it/GTFSRT.WebApi/api/gtfs/VehiclePosition/binary",
-      "license": "https://creativecommons.org/licenses/by/4.0/",
       "catalogUrl": ""
     }
   ]
