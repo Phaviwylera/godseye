@@ -1,8 +1,8 @@
 {
   "otc": {
-    "cams": 8348,
+    "cams": 8346,
     "m3u8": 3488,
-    "image": 4860,
+    "image": 4858,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -268,9 +268,9 @@
     ]
   },
   "ltc": {
-    "cams": 1751,
+    "cams": 1735,
     "m3u8": 0,
-    "image": 1751,
+    "image": 1735,
     "embed": 0,
     "dynamic": 0,
     "regions": [
