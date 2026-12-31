@@ -1,8 +1,8 @@
 {
   "otc": {
     "cams": 8352,
-    "m3u8": 3489,
-    "image": 4863,
+    "m3u8": 3490,
+    "image": 4862,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -18,9 +18,9 @@
     ]
   },
   "otc-v1": {
-    "cams": 8285,
+    "cams": 8284,
     "m3u8": 5016,
-    "image": 3269,
+    "image": 3268,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -80,9 +80,9 @@
     ]
   },
   "argus": {
-    "cams": 4461,
+    "cams": 4457,
     "m3u8": 2311,
-    "image": 2150,
+    "image": 2146,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -248,11 +248,11 @@
     ]
   },
   "sg": {
-    "cams": 3,
+    "cams": 7,
     "m3u8": 0,
     "image": 0,
     "embed": 0,
-    "dynamic": 3,
+    "dynamic": 7,
     "regions": [
       "SG/Singapore"
     ]
@@ -268,9 +268,9 @@
     ]
   },
   "ltc": {
-    "cams": 1745,
+    "cams": 1713,
     "m3u8": 0,
-    "image": 1745,
+    "image": 1713,
     "embed": 0,
     "dynamic": 0,
     "regions": [
@@ -299,7 +299,6 @@
       "US/OR",
       "US/PA",
       "US/SC",
-      "US/SD",
       "US/TX",
       "US/UT",
       "US/VT",
